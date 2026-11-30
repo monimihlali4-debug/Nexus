@@ -1,9 +1,12 @@
-name: NEXUS V10 Pages
+name: NEXUS V10 validation and Pages deployment
 
 on:
   push:
     branches:
       - nexus-v10-four-minds
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -16,10 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-and-deploy:
+  validate:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +45,16 @@ jobs:
           assert len(css) > 1000
           print("NEXUS V10 static validation passed.")
           PY
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
